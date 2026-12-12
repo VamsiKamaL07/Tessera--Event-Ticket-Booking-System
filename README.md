@@ -74,6 +74,16 @@ See [docs/API_CONTRACTS.md](./docs/API_CONTRACTS.md) and [backend/README.md](./b
 
 ---
 
+## Free Cloud Deployment (Zero Cost)
+
+This repository includes ready-to-use free-tier deployment and CI configurations:
+
+- **1-Click Full-Stack Free Blueprint ([render.yaml](./render.yaml))**: Deploys the FastAPI backend (`tessera-api`, Free Web Service), managed PostgreSQL (`tessera-db`, Free Plan), and React SPA (`tessera-web`, Static Site) at `$0/month` on Render.
+- **Free Static SPA Hosting ([vercel.json](./vercel.json) & [public/_redirects](./public/_redirects))**: Deploy the frontend free on **Vercel**, **Netlify**, or **Cloudflare Pages** with SPA routing preconfigured, paired with a free **Neon** or **Supabase** PostgreSQL database.
+- **Free Automated CI ([.github/workflows/ci.yml](./.github/workflows/ci.yml))**: Runs frontend lint/tests/build and backend tests + PostgreSQL `alembic upgrade head` + `test_postgres_row_locking_concurrency` on every push to `main`.
+
+---
+
 ## My AI Usage
 
 ### Which AI Tools Were Used
