@@ -33,6 +33,16 @@ def create_app() -> FastAPI:
     app.include_router(event_routes.router)
     app.include_router(booking_routes.router)
 
+    @app.get("/", tags=["Health"])
+    def root() -> dict[str, str]:
+        return {
+            "service": settings.APP_NAME,
+            "version": settings.APP_VERSION,
+            "status": "ok",
+            "docs": "/docs",
+            "health": "/health",
+        }
+
     @app.get("/health", tags=["Health"])
     def health_check() -> dict[str, str]:
         return {"status": "ok"}

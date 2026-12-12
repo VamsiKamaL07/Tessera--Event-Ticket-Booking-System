@@ -32,7 +32,7 @@ services:
         destination: /index.html
     envVars:
       - key: VITE_API_BASE_URL
-        value: https://tessera-api.onrender.com
+        value: https://tessera-api-6kt7.onrender.com
 
 databases:
   - name: tessera-db

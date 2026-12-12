@@ -22,6 +22,10 @@ def test_settings_cors_origins_parses_multiple_origins():
 
 
 def test_health_endpoint_returns_ok_without_exposing_secrets(client):
+    root_res = client.get("/")
+    assert root_res.status_code == 200
+    assert root_res.json()["docs"] == "/docs"
+
     res = client.get("/health")
     assert res.status_code == 200
     assert res.json() == {"status": "ok"}
