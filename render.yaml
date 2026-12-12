@@ -19,7 +19,7 @@ services:
       - key: ACCESS_TOKEN_EXPIRE_MINUTES
         value: "30"
       - key: FRONTEND_ORIGIN
-        value: https://tessera-web.onrender.com
+        value: https://tessera-event-ticket-booking-system.vercel.app
 
   - type: web
     name: tessera-web
