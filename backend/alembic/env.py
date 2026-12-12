@@ -19,7 +19,7 @@ def get_database_url() -> str:
     configured = config.get_main_option("sqlalchemy.url")
     if configured:
         return configured
-    return get_settings().DATABASE_URL
+    return get_settings().sqlalchemy_database_url
 
 
 def run_migrations_offline() -> None:

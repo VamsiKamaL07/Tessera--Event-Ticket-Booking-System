@@ -3,6 +3,15 @@ from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+def normalize_postgres_url(raw_url: str) -> str:
+    url = raw_url.strip()
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url[len("postgres://") :]
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url[len("postgresql://") :]
+    return url
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -24,6 +33,10 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(default=30, ge=1)
 
     FRONTEND_ORIGIN: str = Field(default="http://localhost:5173")
+
+    @property
+    def sqlalchemy_database_url(self) -> str:
+        return normalize_postgres_url(self.DATABASE_URL)
 
     @property
     def cors_origins(self) -> list[str]:

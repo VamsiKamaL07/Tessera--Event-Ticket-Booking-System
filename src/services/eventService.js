@@ -141,8 +141,18 @@ export const eventService = {
     const { data } = await apiClient.post(`/api/events/${eventId}/book`, {
       tickets: Number(quantity),
     })
+    const rawBooking = data?.booking || data
+    const normalizedBooking = rawBooking
+      ? {
+          ...rawBooking,
+          bookingReference:
+            rawBooking.booking_reference ||
+            rawBooking.bookingReference ||
+            (rawBooking.id !== undefined ? `TSR-${rawBooking.id}` : 'Confirmed'),
+        }
+      : null
     return {
-      booking: data?.booking || data,
+      booking: normalizedBooking,
       updatedEvent: data?.event ? normalizeEvent(data.event) : null,
       availableSeats:
         data?.event?.seats_available ??
