@@ -18,7 +18,7 @@ export function normalizeBooking(raw) {
     eventTime: raw.event_time || raw.eventTime || event?.time || '',
     quantity: Number(raw.quantity ?? raw.tickets ?? raw.ticket_count ?? 1),
     totalPrice: Number(raw.total_price ?? raw.totalPrice ?? 0),
-    bookingDate: raw.booking_date || raw.bookingDate || raw.created_at || '',
+    bookingDate: raw.booking_date || raw.bookingDate || raw.booked_at || raw.created_at || '',
     status: rawStatus,
     userId: raw.user_id || raw.userId || null,
     userName: raw.user_name || raw.userName || raw.user?.full_name || '',
@@ -45,7 +45,12 @@ export const bookingService = {
       booking: normalizeBooking(data?.booking || data),
       updatedEvent: data?.event ? normalizeEvent(data.event) : null,
       restoredSeats:
-        data?.available_seats ?? data?.event?.available_seats ?? data?.restored_seats ?? null,
+        data?.event?.seats_available ??
+        data?.seats_available ??
+        data?.available_seats ??
+        data?.event?.available_seats ??
+        data?.restored_seats ??
+        null,
     }
   },
 

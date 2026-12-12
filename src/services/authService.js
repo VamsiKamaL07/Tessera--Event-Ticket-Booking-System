@@ -22,7 +22,7 @@ function normalizeUser(rawUser, token) {
 export const authService = {
   async register({ fullName, email, password }) {
     const payload = {
-      full_name: fullName,
+      name: fullName,
       email,
       password,
     }
