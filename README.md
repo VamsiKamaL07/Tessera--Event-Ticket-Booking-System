@@ -247,9 +247,11 @@ Genuine screenshots captured from the live running SPA (in Development Mock Mode
 
 Deployment configurations are prepared in [render.yaml](./render.yaml), [vercel.json](./vercel.json), [public/_redirects](./public/_redirects), [backend/Dockerfile](./backend/Dockerfile), and [.github/workflows/ci.yml](./.github/workflows/ci.yml), with step-by-step instructions in [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md).
 
-- **Public Frontend URL (Vercel)**: *Pending user deployment on Vercel*
-- **Public Backend URL (Render)**: *Pending user deployment on Render*
-- **Public PostgreSQL Database**: *Pending user provisioning on Render PostgreSQL / Neon*
+- **Live Frontend URL (Vercel)**: https://tessera-event-ticket-booking-system.vercel.app/
+- **Live Backend URL (Render)**: https://tessera-api-6kt7.onrender.com/
+- **Live Swagger API Docs**: https://tessera-api-6kt7.onrender.com/docs
+- **Live Health Check**: https://tessera-api-6kt7.onrender.com/health
+- **PostgreSQL Database**: Render Managed PostgreSQL (`tessera-db`)
 
 ---
 
@@ -279,9 +281,10 @@ Deployment configurations are prepared in [render.yaml](./render.yaml), [vercel.
 
 ## 18. Known Limitations
 
-1. **Public Cloud Deployment Pending User Authentication**: Vercel, Render, and Neon/Render PostgreSQL require account login and dashboard/CLI authorization from the repository owner, so live public HTTPS deployment URLs are not yet active.
-2. **Local PostgreSQL Not Installed**: PostgreSQL is not installed on the local assessment workstation, so `test_postgres_row_locking_concurrency` was skipped locally (`33 passed, 1 skipped`). Running it against a live PostgreSQL instance (or via GitHub Actions CI) is required to verify PostgreSQL `SELECT ... FOR UPDATE` execution live.
-3. **AI Chat Export**: [prompts/README.md](./prompts/README.md) is in place; the raw unmodified AI conversation history must be exported/saved by the user into `prompts/` prior to final submission.
+1. **Initial Production Catalog Empty Until Admin Seeds Events**: The production PostgreSQL database starts empty after `alembic upgrade head`. Provision an admin account via `python -m scripts.create_admin ...` (in Render Shell or against the production `DATABASE_URL`) and create initial upcoming events from `/admin`.
+2. **Local PostgreSQL Not Installed**: PostgreSQL is not installed on the local assessment workstation, so `test_postgres_row_locking_concurrency` was skipped locally (`33 passed, 1 skipped`). It runs against `postgres:16-alpine` in GitHub Actions CI ([.github/workflows/ci.yml](./.github/workflows/ci.yml)).
+3. **Render Free Tier Cold Starts**: Free Render web services spin down after inactivity; the first request after idle may take ~20–40 seconds (handled by a 45-second timeout in `src/services/apiClient.js`).
+4. **AI Chat Export**: [prompts/README.md](./prompts/README.md) is in place; the raw unmodified AI conversation history must be exported/saved by the user into `prompts/` prior to final submission.
 
 ---
 

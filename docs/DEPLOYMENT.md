@@ -2,6 +2,13 @@
 
 This guide covers deploying the **TESSERA** React SPA on **Vercel** and the **FastAPI + PostgreSQL** backend on **Render** (with **Render PostgreSQL** or **Neon PostgreSQL**).
 
+### Live Deployed URLs
+
+- **Frontend (Vercel)**: https://tessera-event-ticket-booking-system.vercel.app/
+- **Backend (Render)**: https://tessera-api-6kt7.onrender.com/
+- **Swagger UI**: https://tessera-api-6kt7.onrender.com/docs
+- **Health Check**: https://tessera-api-6kt7.onrender.com/health
+
 ---
 
 ## 1. Prerequisites & Provider Accounts

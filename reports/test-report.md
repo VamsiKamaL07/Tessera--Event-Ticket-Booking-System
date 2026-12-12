@@ -69,7 +69,17 @@ Generated from observed automated test runs executed in this repository.
 
 ---
 
-## 5. Known Testing Limitations
+## 5. Live Production Verification (Vercel + Render + PostgreSQL)
+
+Verified directly against the deployed production endpoints:
+- **Frontend**: `https://tessera-event-ticket-booking-system.vercel.app/` (`200 OK`, nested `/events` refresh `200 OK`, built bundle points to `https://tessera-api-6kt7.onrender.com`, no Development Mock Mode banner).
+- **Backend**: `https://tessera-api-6kt7.onrender.com/` (`200 OK`), `/health` (`200 OK`), `/docs` (`200 OK`), `/api/events` (`200 OK`).
+- **CORS**: `OPTIONS /api/auth/login` and `GET /api/events` with `Origin: https://tessera-event-ticket-booking-system.vercel.app` returned `200 OK` with `access-control-allow-origin: https://tessera-event-ticket-booking-system.vercel.app`.
+- **Headless Chrome Live Check on Vercel**: `0` console errors, `0` page errors, connection error resolved.
+
+---
+
+## 6. Known Testing Limitations
 
 1. **PostgreSQL concurrency & migration runtime**: PostgreSQL is not installed on the local assessment workstation, so `test_postgres_row_locking_concurrency` was skipped locally and SQLite file-backed tests were used for local `pytest` runs. GitHub Actions CI (`.github/workflows/ci.yml`) is configured with a `postgres:16-alpine` service to run `alembic upgrade head` and `test_postgres_row_locking_concurrency` against real PostgreSQL.
-2. **Live production E2E**: Live cloud deployment (Render + Vercel + Neon/Render PostgreSQL) requires user account authentication and has not yet been executed on external providers, so live E2E checks against deployed production HTTPS URLs remain pending user deployment.
+2. **Production Seed Data**: Production database starts empty until an admin user is provisioned via `python -m scripts.create_admin` and events are created via `/admin`.
