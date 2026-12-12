@@ -6,8 +6,9 @@ Designed to integrate with a Python FastAPI + PostgreSQL backend via `VITE_API_B
 
 ## Key Features
 
-- **Landing Page (`/`)**: Hero section with staggered Motion reveals, clickable category discovery cards (Concerts, Conferences, Sports, Theatre), featured upcoming events, and a three-step overview.
-- **Event Discovery (`/events`)**: Real-time search and filtering by event name, venue, category, date range, and price range, plus sorting by date or price without page reloads. Includes skeleton loading, empty states, and error recovery.
+- **Landing / Welcome Page (`/`)**: Hero section with staggered Motion reveals, leading Indian city quick-select strip, clickable category discovery cards (Concerts, Conferences, Sports, Theatre), featured upcoming events, and a three-step overview.
+- **Select City (`/select-city` & Navbar City Modal)**: BookMyShow-inspired Indian location selector featuring 10 popular Indian metro hubs and a searchable directory covering all 28 Indian States and 8 Union Territories, plus an All India view.
+- **Event Discovery (`/events`)**: Real-time search and filtering by city, event name, venue, category, date range, and price range, plus sorting by date or price without page reloads. Includes skeleton loading, empty states, and error recovery.
 - **Event Details & Booking (`/events/:id`)**: Full event metadata, live seat availability, whole-number ticket quantity validation capped at available seats, disabled states for sold-out and past events, authentication gating, booking confirmation modal, and animated confirmation checkmark.
 - **Authentication (`/login`, `/register`)**: Client-side Zod validation, password confirmation, show/hide password toggles, centralized `AuthContext`, and JWT bearer / `HttpOnly` cookie support (`withCredentials: true`).
 - **My Bookings (`/bookings`)**: Authenticated dashboard grouping Upcoming, Past, and Cancelled bookings, with confirmation dialog and seat restoration handling for eligible cancellations.

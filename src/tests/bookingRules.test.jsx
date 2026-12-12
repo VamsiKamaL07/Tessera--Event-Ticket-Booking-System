@@ -118,4 +118,62 @@ describe('Booking rules, ticket quantity validation, sold-out and past events', 
     const button = await screen.findByRole('button', { name: /event passed/i })
     expect(button).toBeDisabled()
   })
+
+  it('completes booking confirmation and updates remaining seats from backend response', async () => {
+    const user = userEvent.setup()
+    window.sessionStorage.setItem(
+      'tessera_auth_user',
+      JSON.stringify({ id: 'u-1', fullName: 'Sam Lee', email: 'sam@example.com', role: 'user' })
+    )
+
+    vi.spyOn(tesseraApi.events, 'getById').mockResolvedValue({
+      id: 'evt-11',
+      eventCode: 'CON-11',
+      name: 'Jazz Evening',
+      venue: 'Symphony Hall',
+      category: 'Concerts',
+      date: '2027-10-12',
+      time: '19:30',
+      price: 60,
+      availableSeats: 10,
+      description: 'Live jazz ensemble.',
+      imageUrl: '',
+    })
+
+    const bookSpy = vi.spyOn(tesseraApi.events, 'book').mockResolvedValue({
+      booking: { id: 'bkg-99', bookingReference: 'TSR-9910' },
+      updatedEvent: {
+        id: 'evt-11',
+        eventCode: 'CON-11',
+        name: 'Jazz Evening',
+        venue: 'Symphony Hall',
+        category: 'Concerts',
+        date: '2027-10-12',
+        time: '19:30',
+        price: 60,
+        availableSeats: 8,
+        description: 'Live jazz ensemble.',
+        imageUrl: '',
+      },
+      availableSeats: 8,
+    })
+
+    renderWithProviders(
+      <Routes>
+        <Route path="/events/:id" element={<EventDetailsPage />} />
+      </Routes>,
+      { route: '/events/evt-11' }
+    )
+
+    expect(await screen.findByRole('heading', { name: 'Jazz Evening' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /increase ticket quantity/i }))
+    await user.click(screen.getByRole('button', { name: /^book tickets$/i }))
+    await user.click(await screen.findByRole('button', { name: /confirm booking/i }))
+
+    await waitFor(() => {
+      expect(bookSpy).toHaveBeenCalledWith('evt-11', 2, expect.objectContaining({ id: 'u-1' }))
+      expect(screen.getByText('TSR-9910')).toBeInTheDocument()
+      expect(screen.getByText('8 seats')).toBeInTheDocument()
+    })
+  })
 })

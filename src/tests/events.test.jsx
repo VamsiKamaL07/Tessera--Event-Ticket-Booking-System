@@ -1,11 +1,13 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router-dom'
 import { EventCard } from '../components/events/EventCard'
+import { EventImage } from '../components/common/EventImage'
 import { ExplorePage } from '../pages/Explore/ExplorePage'
 import { renderWithProviders } from './testUtils'
 import { tesseraApi } from '../services'
+import { getFallbackImageForCategory } from '../utils/eventImages'
 
 const SAMPLE_EVENTS = [
   {
@@ -102,5 +104,17 @@ describe('Event card rendering, search, and category filtering', () => {
       expect(screen.getByText('Nordic Chamber Evening')).toBeInTheDocument()
       expect(screen.queryByText('Architecture Summit')).not.toBeInTheDocument()
     })
+  })
+
+  it('falls back to category event photography when an image URL fails to load', () => {
+    renderWithProviders(
+      <EventImage src="https://invalid.example.test/broken.jpg" category="Sports" alt="Sports Cup" />
+    )
+
+    const img = screen.getByAltText('Sports Cup')
+    expect(img).toHaveAttribute('src', 'https://invalid.example.test/broken.jpg')
+
+    fireEvent.error(img)
+    expect(img).toHaveAttribute('src', getFallbackImageForCategory('Sports'))
   })
 })

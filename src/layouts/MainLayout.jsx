@@ -2,6 +2,7 @@ import { Outlet } from 'react-router-dom'
 import { Navbar } from '../components/layout/Navbar'
 import { Footer } from '../components/layout/Footer'
 import { MockModeBanner } from '../components/layout/MockModeBanner'
+import { CityPickerModal } from '../components/location/CityPickerModal'
 
 export function MainLayout() {
   return (
@@ -12,6 +13,7 @@ export function MainLayout() {
         <Outlet />
       </main>
       <Footer />
+      <CityPickerModal />
     </div>
   )
 }

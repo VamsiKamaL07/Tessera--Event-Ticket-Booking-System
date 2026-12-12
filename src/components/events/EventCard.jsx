@@ -60,7 +60,7 @@ export function EventCard({ event }) {
           </Link>
         </h3>
 
-        <div className="mt-3 space-y-1.5 text-sm text-[#64748B]">
+        <div className="mt-3 mb-5 space-y-1.5 text-sm text-[#64748B]">
           <p className="flex items-center gap-2 truncate">
             <MapPin className="h-4 w-4 shrink-0 text-[#64748B]" aria-hidden="true" />
             <span className="truncate">{event.venue}</span>
@@ -77,7 +77,7 @@ export function EventCard({ event }) {
           </p>
         </div>
 
-        <div className="mt-auto flex items-center justify-between border-t border-[#E8EEF7] pt-4 mt-5">
+        <div className="mt-auto flex items-center justify-between border-t border-[#E8EEF7] pt-4">
           <div>
             <span className="block text-[11px] font-medium uppercase tracking-wider text-[#64748B]">
               Ticket Price

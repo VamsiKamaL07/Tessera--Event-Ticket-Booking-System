@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AnimatePresence } from 'motion/react'
+import { Globe2, MapPin } from 'lucide-react'
 import { tesseraApi } from '../../services'
 import { useDebounce } from '../../hooks/useDebounce'
+import { useCity } from '../../hooks/useCity'
 import { PageTransition } from '../../components/common/MotionPrimitives'
 import { EventFilters } from '../../components/events/EventFilters'
 import { EventCard } from '../../components/events/EventCard'
@@ -22,6 +24,7 @@ const INITIAL_FILTERS = {
 
 export function ExplorePage() {
   const [searchParams, setSearchParams] = useSearchParams()
+  const { selectedCity, selectedState, openCityModal, selectAllIndia } = useCity()
   const initialCategory = searchParams.get('category') || 'All'
 
   const [filters, setFilters] = useState({
@@ -84,8 +87,9 @@ export function ExplorePage() {
     () => ({
       ...filters,
       query: debouncedQuery,
+      city: selectedCity || '',
     }),
-    [filters, debouncedQuery]
+    [filters, debouncedQuery, selectedCity]
   )
 
   useEffect(() => {
@@ -108,10 +112,14 @@ export function ExplorePage() {
   const handleClearFilters = () => {
     setFilters(INITIAL_FILTERS)
     setSearchParams({}, { replace: true })
+    if (selectedCity) {
+      selectAllIndia()
+    }
   }
 
   const activeFilterCount = useMemo(() => {
     let count = 0
+    if (selectedCity) count += 1
     if (filters.query.trim()) count += 1
     if (filters.category !== 'All') count += 1
     if (filters.venue !== 'All') count += 1
@@ -120,22 +128,50 @@ export function ExplorePage() {
     if (filters.minPrice !== '') count += 1
     if (filters.maxPrice !== '') count += 1
     return count
-  }, [filters])
+  }, [filters, selectedCity])
 
   return (
     <PageTransition className="bg-[#F7FAFF]/55 py-10 sm:py-12">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-8">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
-            Event Discovery
-          </p>
-          <h1 className="mt-1.5 text-3xl font-bold tracking-tight text-[#172554]">
-            Explore Upcoming Events
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-[#64748B]">
-            Search across venues, dates, categories, and ticket price ranges with real-time filter
-            updates.
-          </p>
+        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+              Event Discovery
+            </p>
+            <h1 className="mt-1.5 text-3xl font-bold tracking-tight text-[#172554]">
+              Explore Upcoming Events
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm text-[#64748B]">
+              Search across venues, dates, categories, and ticket price ranges with real-time filter
+              updates.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={openCityModal}
+              className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#DBEAFE] bg-white px-4 text-sm font-semibold text-[#172554] shadow-xs transition-colors hover:border-[#2563EB]/40 hover:bg-[#F7FAFF]"
+            >
+              <MapPin className="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
+              <span>
+                {selectedCity
+                  ? `${selectedCity}${selectedState ? `, ${selectedState}` : ''}`
+                  : 'All India'}
+              </span>
+              <span className="text-xs font-semibold text-[#2563EB]">Change</span>
+            </button>
+            {selectedCity && (
+              <button
+                type="button"
+                onClick={selectAllIndia}
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#E8EEF7] bg-white px-3.5 text-xs font-semibold text-[#64748B] transition-colors hover:text-[#172554]"
+              >
+                <Globe2 className="h-3.5 w-3.5 text-[#2563EB]" aria-hidden="true" />
+                View All India
+              </button>
+            )}
+          </div>
         </div>
 
         <EventFilters

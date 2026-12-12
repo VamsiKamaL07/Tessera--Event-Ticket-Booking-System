@@ -1,10 +1,12 @@
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
 import { AnimatePresence, MotionConfig } from 'motion/react'
 import { AuthProvider } from './context/AuthContext'
+import { CityProvider } from './context/CityContext'
 import { ToastProvider } from './context/ToastContext'
 import { MainLayout } from './layouts/MainLayout'
 import { AdminRoute, ProtectedRoute } from './components/common/ProtectedRoute'
 import { HomePage } from './pages/Home/HomePage'
+import { SelectCityPage } from './pages/SelectCity/SelectCityPage'
 import { ExplorePage } from './pages/Explore/ExplorePage'
 import { EventDetailsPage } from './pages/EventDetails/EventDetailsPage'
 import { LoginPage } from './pages/Login/LoginPage'
@@ -38,6 +40,7 @@ export function AppRoutes() {
       <Routes location={location} key={location.pathname}>
         <Route element={<MainLayout />}>
           <Route path="/" element={<HomePage />} />
+          <Route path="/select-city" element={<SelectCityPage />} />
           <Route path="/events" element={<ExplorePage />} />
           <Route path="/events/:id" element={<EventDetailsPage />} />
           <Route path="/login" element={<LoginPage />} />
@@ -70,9 +73,11 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
         <AuthProvider>
-          <ToastProvider>
-            <AppRoutes />
-          </ToastProvider>
+          <CityProvider>
+            <ToastProvider>
+              <AppRoutes />
+            </ToastProvider>
+          </CityProvider>
         </AuthProvider>
       </BrowserRouter>
     </MotionConfig>

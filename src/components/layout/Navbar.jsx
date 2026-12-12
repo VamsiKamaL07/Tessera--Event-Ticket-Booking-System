@@ -5,6 +5,7 @@ import {
   ChevronDown,
   LayoutDashboard,
   LogOut,
+  MapPin,
   Menu,
   Shield,
   Ticket,
@@ -12,6 +13,7 @@ import {
   X,
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import { useCity } from '../../hooks/useCity'
 
 export function TesseraLogo({ className = '' }) {
   return (
@@ -26,6 +28,7 @@ export function TesseraLogo({ className = '' }) {
 
 export function Navbar() {
   const { user, isAuthenticated, isAdmin, logout } = useAuth()
+  const { selectedCity, openCityModal } = useCity()
   const navigate = useNavigate()
   const prefersReduced = useReducedMotion()
 
@@ -103,6 +106,17 @@ export function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-2.5 md:flex">
+          <button
+            type="button"
+            onClick={openCityModal}
+            aria-label="Select city"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#E8EEF7] bg-[#F7FAFF] px-3 text-xs font-semibold text-[#172554] transition-colors hover:border-[#2563EB]/40 hover:bg-white"
+          >
+            <MapPin className="h-3.5 w-3.5 text-[#2563EB]" aria-hidden="true" />
+            <span className="max-w-[110px] truncate">{selectedCity || 'Select City'}</span>
+            <ChevronDown className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
+          </button>
+
           {!isAuthenticated ? (
             <>
               <Link
@@ -253,7 +267,22 @@ export function Navbar() {
                 </NavLink>
               )}
 
-              <div className="mt-3 border-t border-[#E8EEF7] pt-3">
+              <div className="mt-3 border-t border-[#E8EEF7] pt-3 space-y-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMobileOpen(false)
+                    openCityModal()
+                  }}
+                  className="flex w-full items-center justify-between rounded-xl border border-[#E8EEF7] bg-[#F7FAFF] px-4 py-2.5 text-sm font-semibold text-[#172554]"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <MapPin className="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
+                    {selectedCity || 'Select City'}
+                  </span>
+                  <span className="text-xs font-medium text-[#2563EB]">Change</span>
+                </button>
+
                 {!isAuthenticated ? (
                   <div className="grid grid-cols-2 gap-2.5">
                     <Link

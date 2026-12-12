@@ -1,6 +1,8 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { BookingCard } from '../components/bookings/BookingCard'
+import { MyBookingsPage } from '../pages/MyBookings/MyBookingsPage'
 import { AppRoutes } from '../App'
 import { renderWithProviders } from './testUtils'
 import { tesseraApi } from '../services'
@@ -94,5 +96,67 @@ describe('Booking cancellation visibility and admin route protection', () => {
     renderWithProviders(<AppRoutes />, { route: '/admin' })
 
     expect(await screen.findByRole('heading', { name: /admin dashboard/i })).toBeInTheDocument()
+  })
+
+  it('cancels an eligible booking and preserves existing event details when response is minimal', async () => {
+    const user = userEvent.setup()
+    window.sessionStorage.setItem(
+      'tessera_auth_user',
+      JSON.stringify({
+        id: 'u-1',
+        fullName: 'Sam Lee',
+        email: 'sam@example.com',
+        role: 'user',
+      })
+    )
+
+    vi.spyOn(tesseraApi.bookings, 'getMine').mockResolvedValue([
+      {
+        id: 'bkg-1',
+        bookingReference: 'TSR-501',
+        eventId: 'evt-1',
+        eventName: 'Symphony Gala',
+        eventCategory: 'Concerts',
+        eventImageUrl: '',
+        eventVenue: 'Symphony Hall, Boston',
+        eventDate: '2027-11-20',
+        eventTime: '19:30',
+        quantity: 2,
+        totalPrice: 160,
+        bookingDate: '2026-12-05T10:00:00Z',
+        status: 'CONFIRMED',
+      },
+    ])
+
+    vi.spyOn(tesseraApi.bookings, 'cancel').mockResolvedValue({
+      booking: {
+        id: 'bkg-1',
+        bookingReference: 'TSR-501',
+        eventId: '',
+        eventName: 'Event',
+        eventCategory: 'Concerts',
+        eventImageUrl: '',
+        eventVenue: '',
+        eventDate: '',
+        eventTime: '',
+        quantity: 1,
+        totalPrice: 0,
+        bookingDate: '',
+        status: 'CANCELLED',
+      },
+      restoredSeats: 44,
+    })
+
+    renderWithProviders(<MyBookingsPage />, { route: '/bookings' })
+
+    expect(await screen.findByText('Symphony Gala')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /cancel booking/i }))
+    await user.click(await screen.findByRole('button', { name: /confirm cancellation/i }))
+
+    await waitFor(() => {
+      expect(screen.getByText('Symphony Gala')).toBeInTheDocument()
+      expect(screen.getByText('$160.00')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /cancel booking/i })).not.toBeInTheDocument()
+    })
   })
 })

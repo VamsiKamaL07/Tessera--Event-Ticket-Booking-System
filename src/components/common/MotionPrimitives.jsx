@@ -28,7 +28,6 @@ export function AnimatedNumber({ value }) {
 
   useEffect(() => {
     if (prefersReduced) {
-      setDisplay(target)
       return
     }
     const start = display
@@ -56,7 +55,8 @@ export function AnimatedNumber({ value }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target, prefersReduced])
 
-  return <span>{display.toLocaleString()}</span>
+  const renderedValue = prefersReduced ? target : display
+  return <span>{renderedValue.toLocaleString()}</span>
 }
 
 export function SuccessCheckmark({ size = 56 }) {

@@ -7,6 +7,8 @@ export function normalizeEvent(raw) {
     eventCode: raw.event_code || raw.eventCode || '',
     name: raw.name || raw.title || '',
     venue: raw.venue || '',
+    city: raw.city || '',
+    state: raw.state || '',
     category: raw.category || 'Concerts',
     date: raw.date ? String(raw.date).split('T')[0] : '',
     time: raw.time || raw.start_time || '19:00',
@@ -42,6 +44,7 @@ export const eventService = {
   async searchEvents(filters = {}) {
     const params = {}
     if (filters.query) params.q = filters.query
+    if (filters.city) params.city = filters.city
     if (filters.category && filters.category !== 'All') params.category = filters.category
     if (filters.venue && filters.venue !== 'All') params.venue = filters.venue
     if (filters.dateFrom) params.date_from = filters.dateFrom

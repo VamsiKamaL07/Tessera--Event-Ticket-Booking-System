@@ -26,7 +26,7 @@ This document records the backend API endpoints expected by the Tessera React fr
 
 - `GET /api/events` -> Array of event objects or `{ items / events: [...] }`
 - `GET /api/events/search`
-  - Query parameters: `q`, `category`, `venue`, `date_from`, `date_to`, `min_price`, `max_price`, `sort_by` (`date_asc | date_desc | price_asc | price_desc`)
+  - Query parameters: `q`, `city`, `category`, `venue`, `date_from`, `date_to`, `min_price`, `max_price`, `sort_by` (`date_asc | date_desc | price_asc | price_desc`)
 - `POST /api/events` (Admin role required on backend)
 - `PUT /api/events/:id` (Admin role required on backend)
 - `DELETE /api/events/:id` (Admin role required on backend)

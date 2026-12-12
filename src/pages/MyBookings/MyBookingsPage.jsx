@@ -74,15 +74,27 @@ export function MyBookingsPage() {
     try {
       const result = await tesseraApi.bookings.cancel(targetId, user)
       setBookings((prev) =>
-        prev.map((item) =>
-          item.id === targetId
-            ? {
-                ...item,
-                ...(result.booking || {}),
-                status: 'CANCELLED',
-              }
-            : item
-        )
+        prev.map((item) => {
+          if (item.id !== targetId) return item
+          const updated = result.booking || {}
+          return {
+            ...item,
+            bookingReference: updated.bookingReference || item.bookingReference,
+            eventName:
+              updated.eventName && updated.eventName !== 'Event'
+                ? updated.eventName
+                : item.eventName,
+            eventImageUrl: updated.eventImageUrl || item.eventImageUrl,
+            eventVenue: updated.eventVenue || item.eventVenue,
+            eventDate: updated.eventDate || item.eventDate,
+            eventTime: updated.eventTime || item.eventTime,
+            quantity: updated.quantity || item.quantity,
+            totalPrice: updated.totalPrice || item.totalPrice,
+            bookingDate: updated.bookingDate || item.bookingDate,
+            status: 'CANCELLED',
+            canCancel: false,
+          }
+        })
       )
 
       const seatsNote =

@@ -6,11 +6,14 @@ import {
   CalendarCheck,
   CheckCircle2,
   Compass,
+  MapPin,
   ShieldCheck,
   Sparkles,
   Ticket,
 } from 'lucide-react'
 import { tesseraApi } from '../../services'
+import { useCity } from '../../hooks/useCity'
+import { POPULAR_INDIAN_CITIES } from '../../data/indianLocations'
 import { HERO_EVENT_IMAGE } from '../../utils/eventImages'
 import { EVENT_CATEGORIES } from '../../utils/validation'
 import { isEventPast } from '../../utils/formatters'
@@ -47,6 +50,7 @@ const HOW_IT_WORKS_STEPS = [
 export function HomePage() {
   const navigate = useNavigate()
   const prefersReduced = useReducedMotion()
+  const { selectedCity, hasConfirmedLocation, selectCity } = useCity()
 
   const [featuredEvents, setFeaturedEvents] = useState([])
   const [isLoading, setIsLoading] = useState(true)
@@ -127,11 +131,18 @@ export function HomePage() {
               className="mt-8 flex flex-wrap items-center gap-3.5"
             >
               <Link
-                to="/events"
+                to={hasConfirmedLocation ? '/events' : '/select-city'}
                 className="inline-flex h-12 items-center gap-2 rounded-xl bg-[#2563EB] px-6 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(37,99,235,0.28)] transition-all hover:bg-[#1D4ED8] active:scale-[0.99]"
               >
                 Explore Events
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link
+                to="/select-city"
+                className="inline-flex h-12 items-center gap-2 rounded-xl border border-[#DBEAFE] bg-[#F7FAFF] px-5 text-sm font-semibold text-[#1D4ED8] transition-colors hover:border-[#2563EB]/40 hover:bg-[#DBEAFE]/50"
+              >
+                <MapPin className="h-4 w-4" aria-hidden="true" />
+                {selectedCity ? selectedCity : 'Select City'}
               </Link>
               <a
                 href="#how-it-works"
@@ -191,6 +202,46 @@ export function HomePage() {
               </div>
             </div>
           </motion.div>
+        </div>
+      </section>
+
+      {/* Leading Indian Cities Quick-Select Strip */}
+      <section className="border-b border-[#E8EEF7] bg-white py-6">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+            <MapPin className="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
+            <span>Step 2 &middot; Popular Indian Cities</span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {POPULAR_INDIAN_CITIES.slice(0, 8).map((item) => {
+              const isActive = selectedCity === item.city
+              return (
+                <button
+                  key={item.city}
+                  type="button"
+                  onClick={() => {
+                    selectCity(item.city, item.state)
+                    navigate('/events')
+                  }}
+                  className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    isActive
+                      ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                      : 'border-[#E8EEF7] bg-[#F7FAFF] text-[#172554] hover:border-[#2563EB]/40 hover:bg-[#DBEAFE]/50'
+                  }`}
+                >
+                  {item.city}
+                </button>
+              )
+            })}
+            <Link
+              to="/select-city"
+              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8]"
+            >
+              All 36 States &amp; UTs
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </section>
 

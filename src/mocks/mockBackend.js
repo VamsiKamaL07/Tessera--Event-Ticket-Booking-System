@@ -1,6 +1,7 @@
 import { INITIAL_MOCK_BOOKINGS, INITIAL_MOCK_EVENTS } from './mockData'
 import { isEventPast } from '../utils/formatters'
 import { ApiError } from '../services/apiClient'
+import { getCityMatchTerms } from '../data/indianLocations'
 
 const STORAGE_KEY_EVENTS = 'tessera_mock_events_v1'
 const STORAGE_KEY_BOOKINGS = 'tessera_mock_bookings_v1'
@@ -111,8 +112,21 @@ export const mockBackend = {
         (evt) =>
           evt.name.toLowerCase().includes(q) ||
           evt.venue.toLowerCase().includes(q) ||
+          (evt.city || '').toLowerCase().includes(q) ||
+          (evt.state || '').toLowerCase().includes(q) ||
           evt.category.toLowerCase().includes(q) ||
           evt.eventCode.toLowerCase().includes(q)
+      )
+    }
+
+    if (filters.city) {
+      const terms = getCityMatchTerms(filters.city)
+      results = results.filter((evt) =>
+        terms.some(
+          (term) =>
+            (evt.city || '').toLowerCase() === term ||
+            evt.venue.toLowerCase().includes(term)
+        )
       )
     }
 
@@ -313,7 +327,7 @@ export const mockBackend = {
     }
     const bookings = getBookingsStore()
     return bookings
-      .filter((b) => b.userId === currentUser.id || currentUser.id === 'mock-user-1')
+      .filter((b) => b.userId === currentUser.id)
       .map((b) => ({ ...b, isMock: true }))
   },
 

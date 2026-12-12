@@ -304,9 +304,15 @@ export function AdminDashboardPage() {
             </div>
 
             {/* Management Tabs */}
-            <div className="mt-8 flex items-center gap-2 border-b border-[#E8EEF7] pb-4">
+            <div
+              role="tablist"
+              aria-label="Admin management sections"
+              className="mt-8 flex items-center gap-2 border-b border-[#E8EEF7] pb-4"
+            >
               <button
                 type="button"
+                role="tab"
+                aria-selected={activeSection === 'events'}
                 onClick={() => setActiveSection('events')}
                 className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
                   activeSection === 'events'
@@ -318,6 +324,8 @@ export function AdminDashboardPage() {
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={activeSection === 'bookings'}
                 onClick={() => setActiveSection('bookings')}
                 className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
                   activeSection === 'bookings'

@@ -2,6 +2,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { MotionConfig } from 'motion/react'
 import { render } from '@testing-library/react'
 import { AuthProvider } from '../context/AuthContext'
+import { CityProvider } from '../context/CityContext'
 import { ToastProvider } from '../context/ToastContext'
 
 export function renderWithProviders(ui, { route = '/' } = {}) {
@@ -9,7 +10,9 @@ export function renderWithProviders(ui, { route = '/' } = {}) {
     <MotionConfig reducedMotion="always">
       <MemoryRouter initialEntries={[route]}>
         <AuthProvider>
-          <ToastProvider>{ui}</ToastProvider>
+          <CityProvider>
+            <ToastProvider>{ui}</ToastProvider>
+          </CityProvider>
         </AuthProvider>
       </MemoryRouter>
     </MotionConfig>
